@@ -1386,7 +1386,6 @@ Each library is listed with its description to help you understand its functiona
 
             # Normalize Responses API content blocks (list of dicts) into a plain string
             content = response.content
-            print("Raw response content:", content)
             if isinstance(content, list):
                 # Concatenate textual parts; ignore tool_use or other non-text blocks
                 text_parts: list[str] = []
@@ -1442,8 +1441,7 @@ Each library is listed with its description to help you understand its functiona
                 state["next_step"] = "generate"
             else:
                 print("parsing error...")
-                print(msg)
-
+                
                 error_count = sum(
                     1 for m in state["messages"] if isinstance(m, AIMessage) and "There are no tags" in m.content
                 )
