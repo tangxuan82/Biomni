@@ -1381,10 +1381,12 @@ Each library is listed with its description to help you understand its functiona
                 system_prompt += "\n\nIMPORTANT FOR GPT MODELS: You MUST use XML tags <execute> or <solution> in EVERY response. Do not use markdown code blocks (```) - use <execute> tags instead."
 
             messages = [SystemMessage(content=system_prompt)] + state["messages"]
+            #print("Sending messages to LLM:" + str(messages))
             response = self.llm.invoke(messages)
 
             # Normalize Responses API content blocks (list of dicts) into a plain string
             content = response.content
+            print("Raw response content:", content)
             if isinstance(content, list):
                 # Concatenate textual parts; ignore tool_use or other non-text blocks
                 text_parts: list[str] = []
@@ -1412,6 +1414,9 @@ Each library is listed with its description to help you understand its functiona
                 msg += "</solution>"
             if "<think>" in msg and "</think>" not in msg:
                 msg += "</think>"
+            if "<think>" not in msg and "<execution>" not in msg and "<solution>" not in msg:
+                # If no tags are present, wrap the entire message in <think> tags
+                msg = f"<solution>{msg}</solution>"
 
             # More flexible pattern matching for different LLM styles
             think_match = re.search(r"<think>(.*?)</think>", msg, re.DOTALL | re.IGNORECASE)
@@ -1437,6 +1442,7 @@ Each library is listed with its description to help you understand its functiona
                 state["next_step"] = "generate"
             else:
                 print("parsing error...")
+                print(msg)
 
                 error_count = sum(
                     1 for m in state["messages"] if isinstance(m, AIMessage) and "There are no tags" in m.content
